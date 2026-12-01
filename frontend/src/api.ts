@@ -207,3 +207,19 @@ export const spendingApi = {
   recurring: (r: RecurringPayment, status: RecurringPayment['status']) => request(`/api/spending/recurring/${r.id}`, jsonBody('PATCH', { account: r.account, merchant: r.merchant, status })),
   import: (account: string, text: string, mapping: Record<string, string | boolean>, commit = false) => request<StatementPreview>('/api/spending/import', jsonBody('POST', { account, text, mapping, commit })),
 }
+
+export type KoinlySide = { wallet: string; amount: number; currency: string | null }
+export type KoinlyTransaction = {
+  id: string; date: string; type: string; label: string | null
+  from: KoinlySide | null; to: KoinlySide | null; fee: KoinlySide | null
+  net_value: number | null; fee_value: number | null; gain: number | null
+  description: string | null; txhash: string | null; missing_rates: boolean; missing_cost_basis: boolean
+}
+export type KoinlyYear = {
+  year: number; count: number; disposals: number; gain: number; income: number; missing: number
+  koinly?: { gain: number | null; disposals: number | null; income: number | null }
+}
+export type KoinlyOverview = {
+  imported_at: string | null; synced_at: string | null; wallets: string[]; years: KoinlyYear[]; transactions: KoinlyTransaction[]
+}
+export const koinlyApi = { overview: () => request<KoinlyOverview>('/api/koinly') }

@@ -56,6 +56,9 @@ def create_app(config: Config, run_scheduler: bool = True) -> FastAPI:
   from networth.web.transactions import router as transactions_router
   app.include_router(transactions_router(config))
 
+  from networth.web.koinly import router as koinly_router
+  app.include_router(koinly_router(store))
+
   from networth.web.advisor import router as advisor_router
   app.include_router(advisor_router(store, config, advisor_worker))
 

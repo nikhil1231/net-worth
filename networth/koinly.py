@@ -140,3 +140,44 @@ def import_export(store, folder):
                        (json.dumps(portfolio), imported_at))
   return {'transactions': len(txns), 'wallets': len(wallets),
           'tax_years': sum(1 for s in years.values() if (s or {}).get('results'))}
+
+
+INCOME_LABELS = ('reward', 'lending_interest', 'airdrop', 'other_income')
+
+
+def tax_year(date):
+  """The UK tax year (6 April to 5 April) a date falls in, named by the year it starts."""
+  year = int(date[:4])
+  return year if date[5:10] >= '04-06' else year - 1
+
+
+def overview(store):
+  """Everything the Koinly page shows: transactions with wallet names, and per-tax-year totals beside Koinly's own."""
+  wallets = {r['id']: r['name'] for r in store.conn.execute('SELECT id, name FROM koinly_wallets')}
+  rows = []
+  years = {}
+  for r in store.conn.execute('SELECT * FROM koinly_transactions ORDER BY date DESC, id'):
+    side = lambda s: None if r[f'{s}_amount'] is None else {
+      'wallet': wallets.get(r[f'{s}_wallet'], r[f'{s}_wallet']), 'amount': r[f'{s}_amount'], 'currency': r[f'{s}_currency']}
+    rows.append({'id': r['id'], 'date': r['date'], 'type': r['type'], 'label': r['label'],
+                 'from': side('from'), 'to': side('to'), 'fee': side('fee'),
+                 'net_value': r['net_value'], 'fee_value': r['fee_value'], 'gain': r['gain'],
+                 'description': r['description'], 'txhash': r['txhash'],
+                 'missing_rates': bool(r['missing_rates']), 'missing_cost_basis': bool(r['missing_cost_basis'])})
+    y = years.setdefault(tax_year(r['date']), {'year': tax_year(r['date']), 'count': 0, 'disposals': 0, 'gain': Decimal(0),
+                                              'income': Decimal(0), 'missing': 0})
+    y['count'] += 1
+    if r['gain']:
+      y['disposals'] += 1
+      y['gain'] += r['gain']
+    if r['label'] in INCOME_LABELS and r['net_value']:
+      y['income'] += r['net_value']
+    y['missing'] += bool(r['missing_rates'] or r['missing_cost_basis'])
+  for k in store.conn.execute('SELECT year, capital_gains_net, disposals, income_total FROM koinly_tax_years'):
+    if k['year'] in years:
+      years[k['year']]['koinly'] = {'gain': k['capital_gains_net'], 'disposals': k['disposals'], 'income': k['income_total']}
+  settings = store.conn.execute('SELECT imported_at, portfolio FROM koinly_settings').fetchone()
+  synced = max((w['synced_at'] for w in store.conn.execute('SELECT synced_at FROM koinly_wallets') if w['synced_at']), default=None)
+  return {'imported_at': settings['imported_at'] if settings else None, 'synced_at': synced,
+          'wallets': sorted(set(wallets.values())), 'years': sorted(years.values(), key=lambda y: -y['year']),
+          'transactions': rows}

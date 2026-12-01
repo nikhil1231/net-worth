@@ -43,6 +43,14 @@ def test_import_flattens_sides_and_keeps_exact_values(tmp_path):
   assert deposit_row['from_wallet'] is None and deposit_row['label'] == 'reward'
   assert store.conn.execute('SELECT year, capital_gains_net FROM koinly_tax_years').fetchall() == [(2024, Decimal('4000.4'))]
 
+  view = koinly.overview(store)
+  assert [t['id'] for t in view['transactions']] == ['T2', 'T1']
+  assert view['transactions'][1]['from'] == {'wallet': 'Coinbase', 'amount': Decimal('0.12345678'), 'currency': 'BTC'}
+  year = view['years'][0]
+  assert (year['year'], year['count'], year['disposals'], year['gain'], year['income']) == (2024, 2, 1, Decimal('4000.4'), Decimal('50'))
+  assert year['koinly']['gain'] == Decimal('4000.4')
+  assert koinly.tax_year('2025-04-05T23:00:00Z') == 2024 and koinly.tax_year('2025-04-06T00:00:00Z') == 2025
+
   koinly.import_export(store, tmp_path / 'export')  # re-importing replaces rather than duplicates
   assert store.conn.execute('SELECT count(*) FROM koinly_transactions').fetchone()[0] == 2
   store.conn.close()

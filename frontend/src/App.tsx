@@ -7,6 +7,7 @@ import { Overview } from './pages/Overview'
 import { Settings } from './pages/Settings'
 import { Spending } from './pages/Spending'
 import { Advisor } from './pages/Advisor'
+import { Koinly } from './pages/Koinly'
 
 /** Nav label for an account: "HL Stocks & Shares ISA" -> "ISA". */
 function shortName(name: string) {
@@ -33,6 +34,7 @@ export function App() {
             <NavLink key={a.name} to={`/accounts/${encodeURIComponent(a.name)}`}>📈 {shortName(a.name)}</NavLink>
           ))}
           <NavLink to="/spending">🧾 Spending</NavLink>
+          <NavLink to="/crypto-tax">🪙 Crypto tax</NavLink>
           <NavLink to="/advisor">🧭 Advisor</NavLink>
           <NavLink to="/settings">⚙️ Settings</NavLink>
           <CurrencyToggle />
@@ -49,6 +51,7 @@ export function App() {
             <Route path="/accounts/:name/chains/:chain" element={<AccountPage onRefreshed={setData} />} />
             <Route path="/accounts/:name/wallets/:wallet" element={<AccountPage onRefreshed={setData} />} />
             <Route path="/spending" element={<Spending />} />
+            <Route path="/crypto-tax" element={<Koinly />} />
             <Route path="/advisor" element={<Advisor />} />
             <Route path="/settings" element={<Settings summary={summary} onSummary={setData} />} />
             <Route path="*" element={<div className="page"><div className="banner bad">🤷 Nothing here. <NavLink to="/">Back to overview</NavLink></div></div>} />

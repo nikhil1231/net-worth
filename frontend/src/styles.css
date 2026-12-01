@@ -935,3 +935,9 @@ tr:hover .transaction-label-trigger, .transaction-label-trigger:focus-visible { 
 .bank-import-options .form-grid { margin-top: 16px; }
 .bank-settings .form-actions { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--line); }
 @media (max-width: 600px) { .spending-settings .import-columns { grid-template-columns: minmax(0, 1fr); } }
+
+/* Crypto tax (Koinly import) */
+.koinly-year { cursor: pointer; }
+.koinly-year:hover td, .koinly-year.selected td { background: var(--hover); }
+.koinly-side { display: flex; flex-direction: column; gap: 2px; }
+.koinly-warn { background: var(--down-bg); }
