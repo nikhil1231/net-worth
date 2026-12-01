@@ -29,6 +29,9 @@ def main():
   monzo_p = sub.add_parser('monzo-auth', help='log in to a Monzo account')
   monzo_p.add_argument('account')
 
+  koinly_p = sub.add_parser('koinly-import', help='load a Koinly export folder into the koinly_* tables')
+  koinly_p.add_argument('folder')
+
   args = parser.parse_args()
   logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s: %(message)s')
   config = load_config(args.config)
@@ -46,6 +49,9 @@ def main():
   elif args.command == 'monzo-auth':
     account = config.account(args.account)
     asyncio.run(get_connector_class('monzo')(account, config.data_dir).authorize())
+  elif args.command == 'koinly-import':
+    from networth import koinly
+    print(koinly.import_export(Store(config.db_url), args.folder))
 
 
 async def check(config, names):

@@ -89,8 +89,9 @@ class Store:
   def __init__(self, url: str):
     self.conn = Db(url)
     create(self.conn, SCHEMA)
-    from networth.spending import initialise
-    initialise(self)
+    from networth import koinly, spending
+    spending.initialise(self)
+    koinly.initialise(self)
 
   def write_run(self, ts: str, rows: list[SnapshotRow]) -> int:
     with self.conn:
